@@ -10,7 +10,7 @@ What this repository is and how it is laid out: [README.md](README.md).
 ## Commands
 
 <!-- commands: platform-ci-workflows scripts/repo_standard.py -->
-Python 3.11:
+Python 3.12:
 
 ```bash
 uv sync --locked --all-extras  # install
