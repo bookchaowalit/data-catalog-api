@@ -40,7 +40,7 @@ make demo
 python -m pip install "pytest>=7" "ruff>=0.5"
 ruff check .
 python -m pytest -q
-make check && make demo
+make test && make check && make demo
 ```
 
 test ที่ทดสอบ fixture เสียหายจะคัดลอก `data/` ไปยัง temporary directory ก่อน
