@@ -20,10 +20,11 @@ jobs:
     uses: bookchaowalit/platform-ci-workflows/.github/workflows/ci-python.yml@87dc5e1c7e0416886a6371d5a101bb2ccba38edd # v1.1.1
     with:
       python-version: "3.11"
-      # Same gates as the previous CI: pytest (stdlib only, loopback HTTP, no network), fixture
-      # lineage check and demo, and the run must leave the fixtures unchanged.
+      # Fail closed: pytest and make test (stdlib only, loopback HTTP, no network), make check for
+      # the fixture lineage, and the demo; the run must leave the fixtures unchanged.
       test-command: &gates >-
         python -m pytest -q
+        && make test PYTHON=python
         && make check PYTHON=python
         && make demo PYTHON=python > /dev/null
         && git diff --exit-code -- data
