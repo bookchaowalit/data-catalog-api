@@ -7,3 +7,8 @@ __pycache__/
 
 .ruff_cache/
 *.egg-info/
+
+# environment files
+.env
+.env.*
+!.env.example
