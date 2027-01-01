@@ -16,7 +16,7 @@
 ## Boundaries
 
 - storage เป็นไฟล์ local ที่ตั้งใจให้เป็น fixture evidence ไม่ใช่ remote lake
-- API ไม่มี write path; method อื่นนอกจาก GET ถูกปฏิเสธ
+- API ไม่มี write path; method อื่นนอกจาก GET และ HEAD ถูกปฏิเสธ
 - เมื่อกำหนด `BOOK_DATA_API_TOKEN` แล้ว endpoint ใต้ `/v1` ต้องใช้
   `Authorization: Bearer ...`; `/healthz` ไม่เปิด record data
 - CLI server จะหยุดก่อน bind หากไม่มี token เว้นแต่ผู้ใช้ระบุ

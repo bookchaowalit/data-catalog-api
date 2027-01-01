@@ -12,8 +12,8 @@ The project shows one path end to end: a reader gets a versioned resource and ca
 
 1. Data lives in files under `data/`: a landing snapshot, a bronze object and a manifest that names both with their SHA-256 digests and the
    record count. There is no database and no network source.
-2. `store.load_dataset()` checks paths, digests, schema, count and that the two objects are equal. Any failure raises `DataContractError`
-   and nothing is served.
+2. `store.load_dataset()` checks paths, digests, schema, count and that both objects hold the same records. Data that fails is not served;
+   the failures it knows raise `DataContractError` with a code.
 3. The HTTP API is read-only: `GET` and `HEAD`. Routes and who may call them sit in one table, `ROUTE_ACCESS`.
 4. Everything under `/v1` needs a bearer token when one is set. Without a token the server starts only on a loopback address, and only when
    the operator asks for it.
@@ -26,4 +26,4 @@ The project shows one path end to end: a reader gets a versioned resource and ca
 - The rate limit is kept in the memory of one process. It is a guard for this baseline, not a shared quota.
 - Remote storage, tenants and a hosted service are outside this baseline (`PRODUCT.md`, non-goals). Each would need its own record here.
 
-Components and the order of the checks: [`ARCHITECTURE.md`](../../ARCHITECTURE.md). Steps: [`01-business-process.md`](../diagrams/01-business-process.md).
+Components: [`ARCHITECTURE.md`](../../ARCHITECTURE.md). Steps: [`01-business-process.md`](../diagrams/01-business-process.md).

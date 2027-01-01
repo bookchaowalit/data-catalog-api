@@ -22,10 +22,11 @@ start the server again.
 | --- | --- | --- |
 | `CONFIG001` | no token | make one as the README shows |
 | `CONFIG002` | no token and a host that is not loopback | make a token, or use `127.0.0.1` |
-| `STORE001`, `STORE002` | a data file is missing or cannot be read | bring the file back from Git |
+| `STORE001`, `STORE002`, `STORE003` | a data file is missing or cannot be read | bring the file back from Git |
 | another error with `code`, `message` and `details` | the data and the manifest do not agree | `details` says more; see Way back |
 
-Requests are logged to stderr, one JSON line each, without headers, tokens or query strings.
+Requests that the API handles are logged to stderr, one JSON line each, without headers, tokens or query strings. A method that the
+server does not know, such as `OPTIONS`, is answered with 501 and leaves no line.
 
 ## Way back
 

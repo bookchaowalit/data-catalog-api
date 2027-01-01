@@ -6,14 +6,15 @@ Last reviewed: 2027-01-01
 
 ```mermaid
 flowchart TD
-  M["ผู้ดูแล: แก้ data/landing, data/bronze และ manifest ใน Git"] --> V{"load_dataset(): path, SHA-256, schema, จำนวน, source ตรงกับ bronze"}
-  V -->|"ไม่ผ่านข้อใดข้อหนึ่ง"| E["DataContractError: CLI ตอบ error แบบ JSON และไม่เสิร์ฟข้อมูล"]
-  V -->|"ผ่าน"| D["Dataset ในหน่วยความจำ พร้อม lineage"]
-  D --> C["CLI: validate, metadata, records"]
+  M["ผู้ดูแล: แก้ data/landing, data/bronze และ manifest ใน Git"] --> K
+  V{"load_dataset(): path, SHA-256, schema, จำนวน, records ของ source ตรงกับ bronze"}
+  V -->|"ไม่ผ่านข้อใดข้อหนึ่ง"| E["หยุดพร้อม error และไม่เสิร์ฟข้อมูล"]
+  K["ผู้ดูแล: CLI validate, metadata, records"] --> V
+  V -->|"ผ่าน: validate, metadata, records"| C["พิมพ์ผลแล้วจบ"]
   Q{"serve: มี token หรือเป็น loopback ที่ขอเปิดแบบไม่มี token"} -->|"ไม่ใช่"| X["หยุดก่อนเปิด port"]
   Q -->|"ใช่"| V
-  D --> H["HTTP server"]
-  R["ผู้อ่าน: คนหรือโปรแกรม"] -->|"request"| H
+  V -->|"ผ่าน: serve"| H["HTTP server ถือข้อมูลในหน่วยความจำ"]
+  R["ผู้อ่าน: คนหรือโปรแกรม"] -->|"GET, HEAD, POST, PUT, PATCH, DELETE"| H
   H --> L{"ไม่เกินจำนวนครั้งต่อนาที"}
   L -->|"เกิน"| T["429 พร้อม Retry-After"]
   L -->|"ไม่เกิน"| P{"เส้นทางที่มี และ method เป็น GET หรือ HEAD"}
@@ -21,7 +22,7 @@ flowchart TD
   P -->|"/healthz"| O["200 ไม่ต้องใช้ token ไม่มี record"]
   P -->|"/v1/*"| A{"Bearer token ตรง (เมื่อตั้ง token)"}
   A -->|"ไม่ตรง"| U["401"]
-  A -->|"ตรง"| B["200 พร้อม data_status, lineage และ ETag; 304 เมื่อข้อมูลไม่เปลี่ยน; 400 เมื่อคำค้นผิด; 404 เมื่อไม่มีรายการ"]
+  A -->|"ตรง"| B["200 พร้อม data_status, lineage และ ETag; 304 เมื่อ If-None-Match ตรง; 400 เมื่อคำค้นผิด; 404 เมื่อไม่มี record ตาม id"]
 ```
 
 | ใคร | ทำอะไร | หลักฐาน |
