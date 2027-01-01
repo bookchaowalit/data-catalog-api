@@ -22,7 +22,7 @@ flowchart TD
   P -->|"/healthz"| O["200 ไม่ต้องใช้ token ไม่มี record"]
   P -->|"/v1/*"| A{"Bearer token ตรง (เมื่อตั้ง token)"}
   A -->|"ไม่ตรง"| U["401"]
-  A -->|"ตรง"| B["200 พร้อม data_status, lineage และ ETag; 304 เมื่อ If-None-Match ตรง; 400 เมื่อคำค้นผิด; 404 เมื่อไม่มี record ตาม id"]
+  A -->|"ตรง"| B["200: GET ได้ data_status, lineage และ ETag ส่วน HEAD ได้ header อย่างเดียว; 304 เมื่อ If-None-Match ตรง; 400 เมื่อคำค้นผิด; 404 เมื่อไม่มี record ตาม id"]
 ```
 
 | ใคร | ทำอะไร | หลักฐาน |
@@ -31,4 +31,4 @@ flowchart TD
 | ระบบ | ตรวจข้อมูลทุกครั้งที่โหลด และไม่เสิร์ฟเมื่อไม่ผ่าน | `src/book_data_api/store.py`, `src/book_data_api/schema.py` |
 | ผู้อ่าน | ดู metadata, ค้นแบบกรองและแบ่งหน้า, อ่านทีละรายการ | `src/book_data_api/api.py` |
 
-ไม่มีขั้นตอนเขียนข้อมูลผ่าน API: การแก้ข้อมูลทุกครั้งผ่าน Git
+ไม่มีขั้นตอนเขียนข้อมูลผ่าน API ผู้ดูแลแก้ไฟล์ใน repository แล้ว commit เอง ระบบอ่านไฟล์ที่อยู่ในเครื่องและไม่ได้ตรวจว่า commit แล้ว
