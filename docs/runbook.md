@@ -1,6 +1,6 @@
 # Runbook
 
-This service has never been released to a host. It runs only where someone starts it.
+This repository holds no way to release the service to a host. It runs only where someone starts it.
 
 ## Start
 
@@ -20,13 +20,13 @@ start the server again.
 
 | Answer | Cause | What to do |
 | --- | --- | --- |
-| `CONFIG001` | no token | make one as the README shows |
-| `CONFIG002` | no token and a `--host` that is not on the list of local names in `config.py` | make a token, or use `127.0.0.1` |
+| `CONFIG001` | no token, and no `--allow-unauthenticated-local` | make one as the README shows |
+| `CONFIG002` | `--allow-unauthenticated-local` without a token, and a `--host` that is not on the list of local names in `config.py` | make a token, or use `127.0.0.1` |
 | `STORE001`, `STORE002`, `STORE003` | a data file is missing or cannot be read | bring the file back from Git |
-| another error with `code` and `message` | the data or the manifest breaks a rule of the schema, or the two do not agree | `details` says more when there is more; see Way back |
+| another error with `code` and `message` | the data or the manifest breaks a rule of the schema, a path in the manifest is not allowed, or the two do not agree | `details` says more when there is more; see Way back |
 
-Requests that the API handles are logged to stderr, one JSON line each, without headers or query strings. The path is kept as it was sent: never put a
-secret in it. A method that the
+Requests that the API handles are logged to stderr, one JSON line each, without headers or query strings. The first 256 characters of the path are kept: never
+put a secret in it. A method that the
 server does not know, such as `OPTIONS`, is answered with 501 and leaves no line.
 
 ## Way back

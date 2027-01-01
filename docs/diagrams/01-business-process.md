@@ -11,7 +11,7 @@ flowchart TD
   V -->|"ไม่ผ่านข้อใดข้อหนึ่ง"| E["หยุดพร้อม error และไม่เสิร์ฟข้อมูล"]
   K["ผู้ดูแล: CLI validate, metadata, records"] --> V
   V -->|"ผ่าน: validate, metadata, records"| C["พิมพ์ผลแล้วจบ"]
-  Q{"serve: มี token หรือเป็น loopback ที่ขอเปิดแบบไม่มี token"} -->|"ไม่ใช่"| X["หยุดก่อนเปิด port"]
+  Q{"serve: มี token หรือใส่ --allow-unauthenticated-local กับ host ในรายชื่อของ config.py"} -->|"ไม่ใช่"| X["หยุดก่อนเปิด port"]
   Q -->|"ใช่"| V
   V -->|"ผ่าน: serve"| H["HTTP server ถือข้อมูลในหน่วยความจำ"]
   R["ผู้อ่าน: คนหรือโปรแกรม"] -->|"GET, HEAD, POST, PUT, PATCH, DELETE"| H
@@ -20,9 +20,9 @@ flowchart TD
   L -->|"ไม่เกิน"| P{"เส้นทางที่มี และ method เป็น GET หรือ HEAD"}
   P -->|"ไม่ใช่"| N["404 หรือ 405"]
   P -->|"/healthz"| O["200 ไม่ต้องใช้ token ไม่มี record"]
-  P -->|"/v1/*"| A{"Bearer token ตรง (เมื่อตั้ง token)"}
+  P -->|"/v1/*"| A{"header Authorization มี Bearer token ตรง (เมื่อตั้ง token)"}
   A -->|"ไม่ตรง"| U["401"]
-  A -->|"ตรง"| B["200: GET ได้ data_status, lineage และ ETag ส่วน HEAD ได้ header อย่างเดียว; 304 เมื่อ If-None-Match ตรง; 400 เมื่อคำค้นผิด; 404 เมื่อไม่มี record ตาม id"]
+  A -->|"ตรง"| B["200: GET ได้ data_status, lineage และ ETag ส่วน HEAD ได้ header อย่างเดียว; 304 เมื่อ If-None-Match ตรง; 400 เมื่อคำค้นของ /v1/records ผิด; 404 เมื่อไม่มี record ตาม id"]
 ```
 
 | ใคร | ทำอะไร | หลักฐาน |
