@@ -1,0 +1,33 @@
+# 01: Business process
+
+ขั้นตอนที่โค้ดทำจริงวันนี้ ระบบนี้เป็นตัวอย่างอ้างอิงที่อ่านข้อมูลตัวอย่างในเครื่อง ยังไม่มีที่ให้บริการออนไลน์
+
+Last reviewed: 2027-01-01
+
+```mermaid
+flowchart TD
+  M["ผู้ดูแล: แก้ data/landing, data/bronze และ manifest ใน Git"] --> V{"load_dataset(): path, SHA-256, schema, จำนวน, source ตรงกับ bronze"}
+  V -->|"ไม่ผ่านข้อใดข้อหนึ่ง"| E["DataContractError: CLI ตอบ error แบบ JSON และไม่เสิร์ฟข้อมูล"]
+  V -->|"ผ่าน"| D["Dataset ในหน่วยความจำ พร้อม lineage"]
+  D --> C["CLI: validate, metadata, records"]
+  Q{"serve: มี token หรือเป็น loopback ที่ขอเปิดแบบไม่มี token"} -->|"ไม่ใช่"| X["หยุดก่อนเปิด port"]
+  Q -->|"ใช่"| V
+  D --> H["HTTP server"]
+  R["ผู้อ่าน: คนหรือโปรแกรม"] -->|"request"| H
+  H --> L{"ไม่เกินจำนวนครั้งต่อนาที"}
+  L -->|"เกิน"| T["429 พร้อม Retry-After"]
+  L -->|"ไม่เกิน"| P{"เส้นทางที่มี และ method เป็น GET หรือ HEAD"}
+  P -->|"ไม่ใช่"| N["404 หรือ 405"]
+  P -->|"/healthz"| O["200 ไม่ต้องใช้ token ไม่มี record"]
+  P -->|"/v1/*"| A{"Bearer token ตรง (เมื่อตั้ง token)"}
+  A -->|"ไม่ตรง"| U["401"]
+  A -->|"ตรง"| B["200 พร้อม data_status, lineage และ ETag; 304 เมื่อข้อมูลไม่เปลี่ยน; 400 เมื่อคำค้นผิด; 404 เมื่อไม่มีรายการ"]
+```
+
+| ใคร | ทำอะไร | หลักฐาน |
+| --- | --- | --- |
+| ผู้ดูแล | แก้ไฟล์ข้อมูลและ manifest ให้ตรงกัน แล้วรัน `make test && make check` | `data/`, `Makefile` |
+| ระบบ | ตรวจข้อมูลทุกครั้งที่โหลด และไม่เสิร์ฟเมื่อไม่ผ่าน | `src/book_data_api/store.py`, `src/book_data_api/schema.py` |
+| ผู้อ่าน | ดู metadata, ค้นแบบกรองและแบ่งหน้า, อ่านทีละรายการ | `src/book_data_api/api.py` |
+
+ไม่มีขั้นตอนเขียนข้อมูลผ่าน API: การแก้ข้อมูลทุกครั้งผ่าน Git

@@ -24,6 +24,9 @@ manifest จะตรวจ SHA-256, จำนวน record และควา�
 กับ bronze object ทุกครั้งที่โหลด แอปไม่เขียนทับ fixture และไม่เรียก network
 ภายนอก
 
+เอกสาร: [ขั้นตอนการทำงาน](docs/diagrams/01-business-process.md) · [โครงสร้าง](ARCHITECTURE.md) และ
+[เหตุผลที่เลือก](docs/adr/0001-read-only-local-fixture.md) · [วิธีรันและวิธีย้อนกลับ](docs/runbook.md)
+
 ## Run locally
 
 จาก root ของ repository ย่อยนี้:
